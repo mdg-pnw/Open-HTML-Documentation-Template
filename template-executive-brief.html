@@ -238,6 +238,13 @@ th { background:var(--surface); color:var(--ink); }
 }
 #insert-break-tool[hidden], #insert-break-outline[hidden] { display: none !important; }
 @media print { #insert-break-tool, #insert-break-outline { display: none !important; } }
+
+#slash-panel {position:fixed; z-index:10002; width:min(440px,calc(100vw - 20px)); max-height: min(480px,80vh); overflow:auto; background:white; border:1px solid #aab6c5; box-shadow:0 5px 22px #0003; border-radius:8px; padding:12px; color:#172b4d; font:14px/1.4 system-ui;}
+#slash-panel[hidden] {display:none!important} #slash-panel input:not([type=checkbox]), #slash-panel textarea, #slash-panel select {width:100%; padding:7px; border:1px solid #aab6c5; border-radius:4px; font:inherit;}
+#slash-panel button {font:inherit; cursor:pointer;} #slash-results button {display:block;width:100%;text-align:left;border:0;background:white;padding:8px;border-radius:4px;color:inherit;} #slash-results button.active {background:#e5edf9;}
+#slash-panel .generator-form {display:grid;gap:8px;} #slash-panel label {display:block;} #slash-panel .library-label {font-weight:bold;margin:8px 0;} #slash-panel .preview {border:1px solid #dce2eb;padding:8px;margin:10px 0;} #slash-panel .generator-error {color:#a42626;} #slash-panel .copy {background:#1456b8;color:white;border:0;border-radius:4px;padding:7px 12px;} #slash-panel .css-tips {display:none;} #slash-panel .generator > details {display:none;}
+#insert-break-tool {display:flex;gap:6px;padding:3px;} #insert-break-tool button {font:inherit;cursor:pointer;border:0;background:white;color:inherit;padding:4px;} #insert-break-tool button:hover {background:#e5edf9;}
+@media print {#slash-panel {display:none!important}}
 </style></head><body>
 <main contenteditable="true" spellcheck="true"><header><div class="tag">Document category</div><h1>Document title</h1><p>Purpose and scope of the document.</p><small>Version 1.0 | Draft</small></header><br/>
 <section><h2>1. Overview</h2><p>Describe the purpose, scope and intended audience.</p><section class="plain-text"><h3>1.1 Requirements</h3><p>Describe the requirements and constraints.</p><ul><li>First requirement</li><li>Second requirement</li></ul></section><br/><section class="plain-text"><h3>1.2 Dependencies</h3><p>Identify related systems and dependencies.</p></section><br/></section><br/>
@@ -250,10 +257,11 @@ th { background:var(--surface); color:var(--ink); }
     if (!editor) return;
     // Remove transient controls if the browser saved a live DOM snapshot.
     document.querySelectorAll('#insert-break-tool, #insert-break-outline').forEach(el => el.remove());
-    const button = document.createElement('button');
+    const button = document.createElement('div');
     button.id = 'insert-break-tool';
-    button.type = 'button';
-    button.textContent = '+ Insert break';
+    const breakButton = document.createElement('button'); breakButton.type='button'; breakButton.textContent='+ Insert break';
+    const blockButton = document.createElement('button'); blockButton.type='button'; blockButton.textContent='+ Insert block';
+    button.append(breakButton, blockButton);
     button.contentEditable = 'false';
     const outline = document.createElement('div');
     outline.id = 'insert-break-outline';
@@ -298,7 +306,7 @@ th { background:var(--surface); color:var(--ink); }
     });
     button.addEventListener('pointerenter', () => { clearTimeout(hideTimer); hideTimer = null; });
     button.addEventListener('mousedown', event => event.preventDefault());
-    button.addEventListener('click', () => {
+    breakButton.addEventListener('click', () => {
         const block = target;
         if (!block || !editor.contains(block)) { hide(); return; }
         const br = document.createElement('br');
@@ -317,10 +325,160 @@ th { background:var(--surface); color:var(--ink); }
         selection.addRange(range);
         editor.dispatchEvent(new Event('input', {bubbles: true}));
     });
+    blockButton.addEventListener('click', () => { if(target) { const r=document.createRange(); r.setStartAfter(target); r.collapse(true); const rect=button.getBoundingClientRect(); window.openBlockMenu(r,rect,true); hide(); } });
     window.addEventListener('scroll', hide, true);
     window.addEventListener('resize', hide);
     document.addEventListener('keydown', hide);
     hide();
 })();
 </script>
-</body></html>
+<script>
+(() => {
+const editor=document.querySelector('main[contenteditable]');
+const blocks=[{"name": "Header", "html": "<header><div class=\"tag\">Document category</div><h1>Document title</h1><p>Document overview.</p><small>Additional details</small></header><br/>", "inline": false}, {"name": "Text section", "html": "<section><h2>Section title</h2><p>Enter content here.</p></section><br/>", "inline": false}, {"name": "List section", "html": "<section><h2>List title</h2><ul><li>First item</li><li>Second item</li></ul></section><br/>", "inline": false}, {"name": "Two-column grid", "html": "<div class=\"grid grid-2\"><section><h2>Column 1</h2><p>Enter content here.</p></section><section><h2>Column 2</h2><p>Enter content here.</p></section></div><br/>", "inline": false}, {"name": "Three-column grid", "html": "<div class=\"grid grid-3\"><section><h2>Column 1</h2><p>Enter content here.</p></section><section><h2>Column 2</h2><p>Enter content here.</p></section><section><h2>Column 3</h2><p>Enter content here.</p></section></div><br/>", "inline": false}, {"name": "Table section", "html": "<section><h2>Table title</h2><table class=\"key-value\"><thead><tr><th scope=\"col\">Name</th><th scope=\"col\">Description</th></tr></thead><tbody><tr><td>Item 1</td><td>Description</td></tr><tr><td>Item 2</td><td>Description</td></tr></tbody></table></section><br/>", "inline": false}, {"name": "Footer", "html": "<footer>Source or additional information.</footer><br/>", "inline": false}, {"name": "Notice section", "html": "<section class=\"notice\"><h2>Notice</h2><p>Enter important information here.</p></section><br/>", "inline": false}, {"name": "Info callout", "html": "<div class=\"callout info\"><h3>Info</h3><p>Enter info content here.</p></div><br/>", "inline": false}, {"name": "Warning callout", "html": "<div class=\"callout warning\"><h3>Warning</h3><p>Enter warning content here.</p></div><br/>", "inline": false}, {"name": "Question callout", "html": "<div class=\"callout question\"><h3>Question</h3><p>Enter question content here.</p></div><br/>", "inline": false}, {"name": "Heading 1", "html": "<section class=\"plain-text\"><h1>Heading 1</h1><p>Enter content here.</p></section><br/>", "inline": false}, {"name": "Heading 2", "html": "<section class=\"plain-text\"><h2>Heading 2</h2><p>Enter content here.</p></section><br/>", "inline": false}, {"name": "Heading 3", "html": "<section class=\"plain-text\"><h3>Heading 3</h3><p>Enter content here.</p></section><br/>", "inline": false}, {"name": "Heading 4", "html": "<section class=\"plain-text\"><h4>Heading 4</h4><p>Enter content here.</p></section><br/>", "inline": false}, {"name": "Heading 5", "html": "<section class=\"plain-text\"><h5>Heading 5</h5><p>Enter content here.</p></section><br/>", "inline": false}, {"name": "Heading 6", "html": "<section class=\"plain-text\"><h6>Heading 6</h6><p>Enter content here.</p></section><br/>", "inline": false}, {"name": "Paragraph", "html": "<p>Enter content here.</p><br/>", "inline": false}, {"name": "Quote", "html": "<blockquote>Enter quoted content here.</blockquote><br/>", "inline": false}, {"name": "Horizontal divider", "html": "<hr/><br/>", "inline": false}, {"name": "Unordered list", "html": "<ul><li>First item</li><li>Second item</li><li>Third item</li></ul><br/>", "inline": false}, {"name": "Ordered list", "html": "<ol><li>First step</li><li>Second step</li><li>Third step</li></ol><br/>", "inline": false}, {"name": "Nested list", "html": "<ul><li>First item<ul><li>Nested item</li><li>Nested item</li></ul></li><li>Second item</li></ul><br/>", "inline": false}, {"name": "Two-column table", "html": "<table><thead><tr><th scope=\"col\">Column 1</th><th scope=\"col\">Column 2</th></tr></thead><tbody><tr><td>Value</td><td>Value</td></tr><tr><td>Value</td><td>Value</td></tr><tr><td>Value</td><td>Value</td></tr></tbody></table><br/>", "inline": false}, {"name": "Three-column table", "html": "<table><thead><tr><th scope=\"col\">Column 1</th><th scope=\"col\">Column 2</th><th scope=\"col\">Column 3</th></tr></thead><tbody><tr><td>Value</td><td>Value</td><td>Value</td></tr><tr><td>Value</td><td>Value</td><td>Value</td></tr><tr><td>Value</td><td>Value</td><td>Value</td></tr></tbody></table><br/>", "inline": false}, {"name": "Four-column table", "html": "<table><thead><tr><th scope=\"col\">Column 1</th><th scope=\"col\">Column 2</th><th scope=\"col\">Column 3</th><th scope=\"col\">Column 4</th></tr></thead><tbody><tr><td>Value</td><td>Value</td><td>Value</td><td>Value</td></tr><tr><td>Value</td><td>Value</td><td>Value</td><td>Value</td></tr><tr><td>Value</td><td>Value</td><td>Value</td><td>Value</td></tr></tbody></table><br/>", "inline": false}, {"name": "Key-value table", "html": "<table class=\"key-value\"><tbody><tr><th scope=\"row\">Property 1</th><td>Value</td></tr><tr><th scope=\"row\">Property 2</th><td>Value</td></tr><tr><th scope=\"row\">Property 3</th><td>Value</td></tr></tbody></table><br/>", "inline": false}, {"name": "Striped table", "html": "<table class=\"striped\"><thead><tr><th scope=\"col\">Column 1</th><th scope=\"col\">Column 2</th><th scope=\"col\">Column 3</th></tr></thead><tbody><tr><td>Value</td><td>Value</td><td>Value</td></tr><tr><td>Value</td><td>Value</td><td>Value</td></tr><tr><td>Value</td><td>Value</td><td>Value</td></tr></tbody></table><br/>", "inline": false}, {"name": "Bordered table", "html": "<table class=\"bordered\"><thead><tr><th scope=\"col\">Column 1</th><th scope=\"col\">Column 2</th><th scope=\"col\">Column 3</th></tr></thead><tbody><tr><td>Value</td><td>Value</td><td>Value</td></tr><tr><td>Value</td><td>Value</td><td>Value</td></tr><tr><td>Value</td><td>Value</td><td>Value</td></tr></tbody></table><br/>", "inline": false}, {"name": "Table with caption", "html": "<table><caption>Table caption</caption><thead><tr><th scope=\"col\">Column 1</th><th scope=\"col\">Column 2</th><th scope=\"col\">Column 3</th></tr></thead><tbody><tr><td>Value</td><td>Value</td><td>Value</td></tr><tr><td>Value</td><td>Value</td><td>Value</td></tr><tr><td>Value</td><td>Value</td><td>Value</td></tr></tbody></table><br/>", "inline": false}, {"name": "Open by default", "html": "<details class=\"expand\" open=\"\"><summary>Expand title</summary><div class=\"expand-content\"><p>Enter expandable content here.</p></div></details><br/>", "inline": false}, {"name": "Closed by default", "html": "<details class=\"expand\"><summary>Expand title</summary><div class=\"expand-content\"><p>Enter expandable content here.</p></div></details><br/>", "inline": false}, {"name": "Code block", "html": "<pre><code>Enter code here.</code></pre><br/>", "inline": false}, {"name": "Inline code", "inline": true, "gen": "inline-code"}, {"name": "Hyperlink", "gen": "link", "inline": true}, {"name": "Custom table", "gen": "table", "inline": false}, {"name": "Markdown list", "gen": "list", "inline": false}, {"name": "Custom expand block", "gen": "expand", "inline": false}];
+const forms={"link": "<div class=\"library-item generator\" data-generator=\"link\" data-inline=\"true\"><div class=\"library-label\">Hyperlink</div><form class=\"generator-form\"><label>Link text<input name=\"text\" required=\"\" value=\"Reference documentation\"/></label><label>Destination (https, http, mailto, tel or #anchor)<input name=\"url\" required=\"\" value=\"https://example.com\"/></label><label class=\"check\"><input name=\"newtab\" type=\"checkbox\"/> Open in a new tab</label></form><p class=\"generator-error\" role=\"status\"></p><div class=\"preview\"></div><button class=\"copy\" type=\"button\">Insert</button><details class=\"expand library-tip\"><summary>CSS template tips</summary><div class=\"expand-content\"><p>Links inherit the receiving template styling. No trailing break is added.</p><pre><code>a { color: var(--accent); text-decoration: underline; }</code></pre></div></details></div>", "table": "<div class=\"library-item generator\" data-generator=\"table\"><div class=\"library-label\">Custom table</div><form class=\"generator-form\"><div class=\"fields\"><label>Body rows<input max=\"50\" min=\"1\" name=\"rows\" required=\"\" type=\"number\" value=\"3\"/></label><label>Columns<input max=\"12\" min=\"1\" name=\"cols\" required=\"\" type=\"number\" value=\"3\"/></label><label>Style<select name=\"style\"><option value=\"\">Standard</option><option>striped</option><option>bordered</option></select></label></div><label>Caption (optional)<input name=\"caption\"/></label><label>Column headings (optional, one per line)<textarea name=\"headings\" placeholder=\"Name\nDescription\"></textarea></label><label class=\"check\"><input checked=\"\" name=\"header\" type=\"checkbox\"/> Include column headers</label><label class=\"check\"><input name=\"rowheader\" type=\"checkbox\"/> Include row headers</label></form><p class=\"generator-error\" role=\"status\"></p><div class=\"preview\"></div><button class=\"copy\" type=\"button\">Insert</button><details class=\"expand library-tip\"><summary>CSS template tips</summary><div class=\"expand-content\"><p>Column and row headers can be enabled independently. Style row headers with th[scope=\"row\"] and column headers with th[scope=\"col\"].</p><pre><code>table.bordered :is(th, td) { border: 1px solid var(--line); }</code></pre></div></details></div>", "list": "<div class=\"library-item generator\" data-generator=\"list\"><div class=\"library-label\">Markdown list</div><form class=\"generator-form\"><label>Markdown list<textarea name=\"items\" required=\"\" rows=\"9\" spellcheck=\"false\">- First item\n  - Nested item\n  - Another nested item\n- Second item\n  1. First step\n  2. Second step</textarea></label><p class=\"list-help\">Use -, + or * for bullets, or 1. for numbered items. Indent with spaces or Tab (inserts four spaces). Align sibling items at the same indentation. Ordered lists start at the first item's number.</p></form><p class=\"generator-error\" role=\"status\"></p><div class=\"preview\"></div><button class=\"copy\" type=\"button\">Insert</button><details class=\"expand library-tip\"><summary>CSS template tips</summary><div class=\"expand-content\"><p>Nested lists inherit the receiving template. Use ul ul or ol ol to customize nested list markers.</p><pre><code>ol { list-style-type: decimal; }\nul { list-style-type: square; }</code></pre></div></details></div>", "expand": "<div class=\"library-item generator\" data-generator=\"expand\"><div class=\"library-label\">Custom expand block</div><form class=\"generator-form\"><label>Title<input name=\"title\" required=\"\" value=\"Expand title\"/></label><label>Content<textarea name=\"content\">Enter expandable content here.</textarea></label><label class=\"check\"><input name=\"open\" type=\"checkbox\"/> Open by default</label></form><p class=\"generator-error\" role=\"status\"></p><div class=\"preview\"></div><button class=\"copy\" type=\"button\">Insert</button><details class=\"expand library-tip\"><summary>CSS template tips</summary><div class=\"expand-content\"><p>The open attribute sets the initial state.</p><pre><code>details.expand &gt; summary { font-weight: 600; cursor: pointer; }</code></pre></div></details></div>", "inline-code": "<div class=\"library-item generator\" data-generator=\"inline-code\" data-inline=\"true\"><div class=\"library-label\">Inline code</div><form class=\"generator-form\"><label>Code text<input name=\"code\" required autocomplete=\"off\" spellcheck=\"false\" placeholder=\"Enter code\"/></label></form><p class=\"generator-error\" role=\"status\"></p><div class=\"preview\"></div><button class=\"copy\" type=\"button\">Insert</button></div>"};
+
+
+// Generate clean DOM fragments; user text is never interpreted as HTML.
+function makeElement(tag, text) {
+    const el = document.createElement(tag);
+    if (text !== undefined) el.textContent = text;
+    return el;
+}
+// Parse list-only Markdown, not arbitrary HTML or full Markdown.
+function parseMarkdownList(source) {
+    const lines = source.split(/\r?\n/).filter(line => line.trim());
+    if (!lines.length) throw Error('Enter at least one list item.');
+    const fragment = document.createDocumentFragment();
+    const stack = [];
+    let previousIndent = 0;
+    for (const [index, raw] of lines.entries()) {
+        const line = raw.replace(/^\s+/, prefix => prefix.replace(/\t/g, '    '));
+        const match = /^( *)([-+*]|\d+[.)])\s+(.+)$/.exec(line);
+        if (!match) throw Error(`Item ${index+1}: use a bullet or numbered marker followed by text.`);
+        const indent = match[1].length;
+        const type = /^\d/.test(match[2]) ? 'ol' : 'ul';
+        if (index === 0 && indent !== 0) throw Error('The first list item must not be indented.');
+        while (stack.length && indent < stack.at(-1).indent) stack.pop();
+        let current = stack.at(-1);
+        if (current && indent > current.indent && index > 0 && indent < previousIndent) throw Error(`Item ${index+1}: align indentation with an existing level.`);
+        if (!current && indent !== 0) throw Error(`Item ${index+1}: invalid indentation.`);
+        if (!current || indent > current.indent || current.type !== type) {
+            if (current && indent === current.indent) { stack.pop(); }
+            const parent = stack.at(-1);
+            const list = makeElement(type);
+            if (type === 'ol') list.start = parseInt(match[2], 10);
+            (parent ? parent.last : fragment).append(list);
+            current = {indent, type, list, last:null};
+            stack.push(current);
+        }
+        current.last = makeElement('li', match[3]);
+        current.list.append(current.last);
+        previousIndent = indent;
+    }
+    return fragment;
+}
+
+function updateGenerator(item) {
+    const form = item.querySelector('form');
+    const f = form.elements;
+    const preview = item.querySelector('.preview');
+    const button = item.querySelector('.copy');
+    const error = item.querySelector('.generator-error');
+    preview.replaceChildren();
+    error.textContent = '';
+    let root, inline = false;
+    try {
+        if (!form.checkValidity()) throw Error('Complete the required fields and use values within the indicated limits.');
+        switch (item.dataset.generator) {
+            case 'inline-code': {
+                if (!f.code.value.trim()) throw Error('Enter code text.');
+                root = makeElement('code', f.code.value);
+                inline = true;
+                break;
+            }
+            case 'link': {
+                const url = f.url.value.trim();
+                if (!/^(https?:\/\/|mailto:|tel:|#)/i.test(url) || /[\x00-\x20]/.test(url)) throw Error('Enter a valid supported destination without spaces.');
+                if (!url.startsWith('#')) new URL(url);
+                root = makeElement('a', f.text.value);
+                root.setAttribute('href', url);
+                if (f.newtab.checked) { root.target = '_blank'; root.rel = 'noopener noreferrer'; }
+                inline = true;
+                break;
+            }
+            case 'table': {
+                const cols = Number(f.cols.value);
+                const rowHeader = f.rowheader.checked;
+                const rows = Number(f.rows.value);
+                root = makeElement('table');
+                if (f.style.value) root.className = f.style.value;
+                if (f.caption.value.trim()) root.append(makeElement('caption', f.caption.value));
+                const labels = f.headings.value.split(/\r?\n/);
+                if (f.header.checked) {
+                    const tr = root.createTHead().insertRow();
+                    for (let c=0;c<cols;c++) { const th=makeElement('th',labels[c] || `Column ${c+1}`); th.scope='col'; tr.append(th); }
+                }
+                const body = root.createTBody();
+                for (let r=0;r<rows;r++) { const tr=body.insertRow(); for(let c=0;c<cols;c++) { const cell=makeElement(rowHeader && c===0?'th':'td', rowHeader && c===0?`Property ${r+1}`:'Value'); if(rowHeader && c===0) cell.scope='row'; tr.append(cell); } }
+                break;
+            }
+            case 'list': {
+                root = parseMarkdownList(f.items.value);
+                break;
+            }
+            case 'expand': {
+                root=makeElement('details'); root.className='expand'; root.open=f.open.checked;
+                root.append(makeElement('summary',f.title.value));
+                const content=makeElement('div'); content.className='expand-content';
+                f.content.value.split(/\r?\n/).forEach(line=>content.append(makeElement('p',line)));
+                root.append(content);
+                item.dataset.expandDefault=String(f.open.checked);
+                break;
+            }
+        }
+        preview.append(root);
+        if(!inline) preview.append(makeElement('br'));
+        item.toggleAttribute('data-inline',inline);
+        button.textContent=inline?'Copy inline':'Copy block';
+        button.disabled=false;
+    } catch(e) { error.textContent=e.message; button.disabled=true; }
+}
+
+// The original generator function updates a copy label; here it inserts instead.
+document.getElementById('slash-panel')?.remove();
+const panel=document.createElement('div'); panel.id='slash-panel'; panel.hidden=true; panel.contentEditable='false'; document.body.append(panel);
+let saved=null, hover=false, index=0, matches=[], search=null, results=null, mode='';
+function close(){panel.hidden=true;panel.replaceChildren();saved=null;mode='';}
+function position(rect){panel.hidden=false;panel.style.left=Math.max(8,Math.min(rect.left,innerWidth-panel.offsetWidth-8))+'px';panel.style.top=Math.max(8,Math.min(rect.bottom+5,innerHeight-panel.offsetHeight-8))+'px';}
+function caretRange(){const s=getSelection();return s.rangeCount&&s.isCollapsed&&editor.contains(s.anchorNode)?s.getRangeAt(0).cloneRange():null;}
+function parentElement(n){return n.nodeType===1?n:n.parentElement;}
+function inlineAllowed(r){
+ if(hover || !r || !editor.contains(r.startContainer)) return false;
+ const el=parentElement(r.startContainer);
+ if(el.closest('pre,code,a')) return false;
+ // Browsers can place the caret directly in a section, div or main,
+ // especially after editing or pasting plain text.
+ return !el.matches('table,thead,tbody,tfoot,tr,ul,ol,details,.grid,hr,br');
+}
+function destination(r){let e=parentElement(r.startContainer);return e.closest('p,h1,h2,h3,h4,h5,h6,li,td,th,summary,pre,blockquote,small,.tag');}
+function insert(html,inline){if(!saved||!editor.contains(saved.startContainer)){close();return;}const r=saved.cloneRange(); if(inline && !inlineAllowed(r)){return;} const dest=destination(r); const atEnd=r.cloneRange(); if(dest&&!inline){atEnd.selectNodeContents(dest);atEnd.setStart(r.endContainer,r.endOffset);if(atEnd.toString().trim()){alert('For a block, place the cursor at the end of the current paragraph or use Insert block.');return;}}
+ r.deleteContents();
+ if(!inline && !hover){let anchor=dest; if(anchor){ // insert after text container, but never directly into table/list structure
+   if(anchor.closest('td,th,summary,li,pre,header,.tag,small')) anchor=anchor.closest('table, details.expand, ul, ol, pre, header')||anchor;
+   if(anchor.parentElement?.matches('.grid')) anchor=anchor.parentElement;
+   r.setStartAfter(anchor);r.collapse(true);
+ } else if(parentElement(r.startContainer).closest('.grid') && parentElement(r.startContainer).matches('.grid')){r.setStartAfter(parentElement(r.startContainer));r.collapse(true);}
+ }
+ const frag=r.createContextualFragment(html); const last=frag.lastChild; if(!last){close();return;}r.insertNode(frag);
+ const end=document.createRange(); if(inline){if(last.nodeType===Node.TEXT_NODE)end.setStart(last,last.length);else end.setStartAfter(last);}else if(last.nodeName==='BR'){if(!last.nextSibling)last.after(document.createElement('br'));end.setStartBefore(last);}else{end.setStartAfter(last);}end.collapse(true);close();editor.focus({preventScroll:true});const s=getSelection();s.removeAllRanges();s.addRange(end);editor.dispatchEvent(new Event('input',{bubbles:true}));}
+function choose(b){if(b.gen){mode='form';panel.innerHTML=forms[b.gen];const item=panel.querySelector('.generator');const form=item.querySelector('form');const button=item.querySelector('.copy');const back=document.createElement('button');back.textContent='Back';back.type='button';panel.prepend(back);back.onclick=()=>showSearch('');function update(){updateGenerator(item);button.textContent='Insert';}form.onsubmit=e=>{e.preventDefault();if(b.gen==='inline-code'&&!button.disabled)button.click();};form.oninput=update;form.onchange=update;if(b.gen==='inline-code'){form.elements.code.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();update();if(!button.disabled)button.click();}});} if(b.gen==='list'){const a=form.elements.items;a.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();a.setRangeText('    ',a.selectionStart,a.selectionEnd,'end');update();}});}item.querySelector('.preview').onclick=e=>{if(e.target.closest('a'))e.preventDefault();};button.onclick=()=>{const clone=item.querySelector('.preview').cloneNode(true);if(item.hasAttribute('data-expand-default'))clone.querySelector('details').toggleAttribute('open',item.dataset.expandDefault==='true');insert(clone.innerHTML+(b.inline?'&nbsp;':''),b.inline);};update();form.querySelector('input,textarea,select')?.focus();return;}insert(b.html,b.inline);}
+function render(){const q=search.value.toLowerCase().trim();matches=blocks.filter(b=>(!b.inline||inlineAllowed(saved))&&(b.name.toLowerCase().includes(q)||(b.gen||'').includes(q)));index=0;results.replaceChildren();matches.forEach((b,i)=>{const btn=document.createElement('button');btn.type='button';btn.textContent=b.name+(b.gen?' (generator)':'');btn.onmousedown=e=>e.preventDefault();btn.onclick=()=>choose(b);results.append(btn);});if(!matches.length)results.textContent='No matching blocks';highlight();}
+function highlight(){[...results.querySelectorAll('button')].forEach((b,i)=>b.classList.toggle('active',i===index));results.children[index]?.scrollIntoView({block:'nearest'});}
+function showSearch(q){mode='search';panel.replaceChildren();search=document.createElement('input');search.placeholder='Search content blocks';search.setAttribute('aria-label','Search content blocks');search.value=q;results=document.createElement('div');results.id='slash-results';panel.append(search,results);search.oninput=render;search.onkeydown=e=>{if(['ArrowDown','ArrowUp','Enter'].includes(e.key)){e.preventDefault();if(!matches.length)return;if(e.key==='Enter')choose(matches[index]);else{index=(index+(e.key==='ArrowDown'?1:-1)+matches.length)%matches.length;highlight();}}};render();search.focus({preventScroll:true});}
+window.openBlockMenu=(range,rect,fromHover=false)=>{saved=range.cloneRange();hover=fromHover;position(rect);showSearch('');position(rect);};
+editor.addEventListener('keydown',e=>{if(e.key!=='/'||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;const r=caretRange();if(!r)return;const el=parentElement(r.startContainer);if(el.closest('pre,code,a'))return;const before=r.startContainer.nodeType===3?r.startContainer.textContent.slice(0,r.startOffset):'';if(before&&!/\s$/.test(before))return; e.preventDefault();let rect=r.getBoundingClientRect();if(!rect.width&&!rect.height)rect=el.getBoundingClientRect();window.openBlockMenu(r,rect);});
+panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();const r=saved?.cloneRange();close();editor.focus();if(r){getSelection().removeAllRanges();getSelection().addRange(r);}}});
+document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!e.target.closest('#insert-break-tool'))close();});
+})();
+</script></body></html>
