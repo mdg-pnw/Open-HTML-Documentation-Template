@@ -480,4 +480,53 @@ editor.addEventListener('keydown',e=>{if(e.key!=='/'||e.ctrlKey||e.altKey||e.met
 panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();const r=saved?.cloneRange();close();editor.focus();if(r){getSelection().removeAllRanges();getSelection().addRange(r);}}});
 document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!e.target.closest('#insert-break-tool'))close();});
 })();
+</script><script>
+// Keep ordinary Enter from cloning structural content blocks.
+(() => {
+    const editor = document.querySelector('main[contenteditable]');
+    if (!editor) return;
+    try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (_) {}
+    const structural = 'main,section,header,footer,.callout,.expand-content,td,th';
+    const block = 'address,article,aside,blockquote,div,dl,fieldset,figure,footer,form,h1,h2,h3,h4,h5,h6,header,hr,main,nav,ol,p,pre,section,table,ul,details';
+    editor.addEventListener('beforeinput', event => {
+        if (event.inputType !== 'insertParagraph' || event.isComposing || !event.cancelable) return;
+        const selection = window.getSelection();
+        if (!selection.rangeCount) return;
+        const range = selection.getRangeAt(0);
+        const element = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
+        if (!editor.contains(element) || element.closest('li,pre,summary')) return;
+        const textBlock = element.closest('p,h1,h2,h3,h4,h5,h6,blockquote');
+        if (textBlock?.matches('p,blockquote')) return; // native paragraph splitting
+        const host = textBlock || element.closest(structural);
+        if (!host || !editor.contains(host) || !host.contains(range.endContainer)) return;
+        // Do not split a grid, table structure, or a nested block from its parent.
+        if (!textBlock && element.closest('.grid,details,table') !== host.closest('.grid,details,table')) return;
+        let end = range.endContainer;
+        while (end !== host && end.parentNode !== host) end = end.parentNode;
+        if (!textBlock && end !== host && end.nodeType === 1 && end.matches(block)) return;
+        event.preventDefault();
+        range.deleteContents();
+        const tail = range.cloneRange();
+        let boundary;
+        if (textBlock) {
+            tail.setEnd(host, host.childNodes.length);
+        } else {
+            let node = range.startContainer;
+            while (node !== host && node.parentNode !== host) node = node.parentNode;
+            boundary = node === host ? host.childNodes[range.startOffset] : node.nextSibling;
+            while (boundary && !(boundary.nodeType === 1 && boundary.matches(block + ',br'))) boundary = boundary.nextSibling;
+            if (boundary) tail.setEndBefore(boundary); else tail.setEnd(host, host.childNodes.length);
+        }
+        const paragraph = document.createElement('p');
+        paragraph.append(tail.extractContents());
+        if (!paragraph.textContent && !paragraph.querySelector('br,img,input,svg')) paragraph.replaceChildren(document.createElement('br'));
+        if (textBlock) host.after(paragraph); else host.insertBefore(paragraph, boundary || null);
+        const caret = document.createRange();
+        caret.setStart(paragraph, 0);
+        caret.collapse(true);
+        selection.removeAllRanges();
+        selection.addRange(caret);
+        editor.dispatchEvent(new Event('input', {bubbles: true}));
+    });
+})();
 </script></body></html>
