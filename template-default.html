@@ -204,10 +204,103 @@ section.plain-text > :last-child { margin-bottom: 0; }
 :not(pre) > code { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 1px 4px; overflow-wrap: anywhere; }
 pre > code { padding: 0; border: 0; background: transparent; }
 pre { tab-size: 4; }
+
+/* Editor-only insert break control */
+#insert-break-tool {
+    position: fixed; z-index: 10000; transform: translateY(-100%);
+    background: #fff; color: #23313d; border: 1px solid #526079;
+    border-radius: 4px; padding: 5px 9px; font: 12px/1.4 system-ui, sans-serif;
+    cursor: pointer; box-shadow: 0 2px 6px #0002;
+}
+#insert-break-outline {
+    position: fixed; z-index: 9999; pointer-events: none;
+    outline: 1px dashed #526079;
+}
+#insert-break-tool[hidden], #insert-break-outline[hidden] { display: none !important; }
+@media print { #insert-break-tool, #insert-break-outline { display: none !important; } }
 </style></head><body>
 <main contenteditable="true" spellcheck="true">
 <header><div class="tag">Document category</div><h1>Document title</h1><p>Document overview.</p><small>Additional details</small></header>
 <br/>
 <section><h2>Section title</h2><p>Enter content here.</p></section>
 <br/>
-</main></body></html>
+</main><script>
+(() => {
+    const editor = document.querySelector('main[contenteditable]');
+    if (!editor) return;
+    // Remove transient controls if the browser saved a live DOM snapshot.
+    document.querySelectorAll('#insert-break-tool, #insert-break-outline').forEach(el => el.remove());
+    const button = document.createElement('button');
+    button.id = 'insert-break-tool';
+    button.type = 'button';
+    button.textContent = '+ Insert break';
+    button.contentEditable = 'false';
+    const outline = document.createElement('div');
+    outline.id = 'insert-break-outline';
+    outline.setAttribute('aria-hidden', 'true');
+    document.body.append(outline, button);
+    let target = null;
+    let hideTimer;
+    const selector = 'header, section, .grid, footer, .callout, details.expand, table, pre, blockquote, ul, ol, hr';
+    function hide() {
+        clearTimeout(hideTimer);
+        hideTimer = null;
+        target = null;
+        button.hidden = outline.hidden = true;
+    }
+    function show(block) {
+        clearTimeout(hideTimer);
+        hideTimer = null;
+        target = block;
+        const r = block.getBoundingClientRect();
+        Object.assign(outline.style, {left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px'});
+        button.hidden = outline.hidden = false;
+        button.style.left = Math.max(0, Math.min(r.right, innerWidth) - button.offsetWidth - 4) + 'px';
+        button.style.top = Math.max(button.offsetHeight, Math.min(r.bottom, innerHeight) - 2) + 'px';
+        button.title = 'Insert a line break after this ' + (block.matches('.grid') ? 'grid' : block.tagName.toLowerCase());
+    }
+    function findBlock(el) {
+        let block = el.closest(selector);
+        while (block && editor.contains(block)) {
+            // A break between grid cells would create an extra grid item.
+            // A break inside a list would violate its structure.
+            if (!block.parentElement.matches('.grid, ul, ol, table, thead, tbody, tfoot, tr, details')) return block;
+            block = block.parentElement.closest(selector);
+        }
+        return null;
+    }
+    document.addEventListener('pointermove', event => {
+        if (button.contains(event.target)) { clearTimeout(hideTimer); return; }
+        if (event.buttons) { hide(); return; }
+        const block = editor.contains(event.target) ? findBlock(event.target) : null;
+        if (block) show(block);
+        else if (target && !hideTimer) hideTimer = setTimeout(() => { hideTimer = null; hide(); }, 180);
+    });
+    button.addEventListener('pointerenter', () => { clearTimeout(hideTimer); hideTimer = null; });
+    button.addEventListener('mousedown', event => event.preventDefault());
+    button.addEventListener('click', () => {
+        const block = target;
+        if (!block || !editor.contains(block)) { hide(); return; }
+        const br = document.createElement('br');
+        block.after(br);
+        // A terminal break needs a second break to keep a visible caret line.
+        let next = br.nextSibling;
+        while (next && (next.nodeType === Node.COMMENT_NODE || (next.nodeType === Node.TEXT_NODE && !next.textContent.trim()))) next = next.nextSibling;
+        if (!next) br.after(document.createElement('br'));
+        hide();
+        editor.focus({preventScroll: true});
+        const range = document.createRange();
+        range.setStartBefore(br);
+        range.collapse(true);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        editor.dispatchEvent(new Event('input', {bubbles: true}));
+    });
+    window.addEventListener('scroll', hide, true);
+    window.addEventListener('resize', hide);
+    document.addEventListener('keydown', hide);
+    hide();
+})();
+</script>
+</body></html>

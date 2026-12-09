@@ -224,10 +224,103 @@ pre { background:#edf1f2; border:1px solid var(--line); }
 @media (max-width:600px) { main { padding:20px 16px; } .grid.grid-2,.grid.grid-3 { grid-template-columns:1fr; } }
 @page { margin:0.75in; }
 @media print { body,main { background:white; } main { max-width:none; padding:0; } header { background:white; color:var(--ink); } header .tag,header small,header .muted,header a { color:var(--ink); } section { break-inside:auto; } h1,h2,h3,h4,h5,h6,summary { break-after:avoid; } tr { break-inside:avoid; } }
+
+/* Editor-only insert break control */
+#insert-break-tool {
+    position: fixed; z-index: 10000; transform: translateY(-100%);
+    background: #fff; color: #23313d; border: 1px solid #526079;
+    border-radius: 4px; padding: 5px 9px; font: 12px/1.4 system-ui, sans-serif;
+    cursor: pointer; box-shadow: 0 2px 6px #0002;
+}
+#insert-break-outline {
+    position: fixed; z-index: 9999; pointer-events: none;
+    outline: 1px dashed #526079;
+}
+#insert-break-tool[hidden], #insert-break-outline[hidden] { display: none !important; }
+@media print { #insert-break-tool, #insert-break-outline { display: none !important; } }
 </style></head><body>
 <main contenteditable="true" spellcheck="true"><header><div class="tag">Document category</div><h1>Document title</h1><p>Purpose and scope of the document.</p><small>Version 1.0 | Draft</small></header><br/>
 <section><h2>1. Overview</h2><p>Describe the purpose, scope and intended audience.</p><section class="plain-text"><h3>1.1 Requirements</h3><p>Describe the requirements and constraints.</p><ul><li>First requirement</li><li>Second requirement</li></ul></section><br/><section class="plain-text"><h3>1.2 Dependencies</h3><p>Identify related systems and dependencies.</p></section><br/></section><br/>
 <div class="grid grid-2"><section><h2>Objectives</h2><p>Describe the expected outcome.</p></section><section><h2>Constraints</h2><p>Identify known limitations.</p></section></div><br/>
 <section><h2>2. Configuration</h2><table class="key-value"><tbody><tr><th scope="row">Environment</th><td>Production</td></tr><tr><th scope="row">Status</th><td>Draft</td></tr></tbody></table><p>Use the <code>example</code> parameter.</p><pre><code>Get-ChildItem |
     Select-Object Name</code></pre><div class="callout info"><h3>Information</h3><p>Additional context for the reader.</p></div><details class="expand"><summary>Additional details</summary><div class="expand-content"><p>Supporting information.</p></div></details><br/></section><br/>
-<footer>Document owner | Revision information</footer><br/></main></body></html>
+<footer>Document owner | Revision information</footer><br/></main><script>
+(() => {
+    const editor = document.querySelector('main[contenteditable]');
+    if (!editor) return;
+    // Remove transient controls if the browser saved a live DOM snapshot.
+    document.querySelectorAll('#insert-break-tool, #insert-break-outline').forEach(el => el.remove());
+    const button = document.createElement('button');
+    button.id = 'insert-break-tool';
+    button.type = 'button';
+    button.textContent = '+ Insert break';
+    button.contentEditable = 'false';
+    const outline = document.createElement('div');
+    outline.id = 'insert-break-outline';
+    outline.setAttribute('aria-hidden', 'true');
+    document.body.append(outline, button);
+    let target = null;
+    let hideTimer;
+    const selector = 'header, section, .grid, footer, .callout, details.expand, table, pre, blockquote, ul, ol, hr';
+    function hide() {
+        clearTimeout(hideTimer);
+        hideTimer = null;
+        target = null;
+        button.hidden = outline.hidden = true;
+    }
+    function show(block) {
+        clearTimeout(hideTimer);
+        hideTimer = null;
+        target = block;
+        const r = block.getBoundingClientRect();
+        Object.assign(outline.style, {left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px'});
+        button.hidden = outline.hidden = false;
+        button.style.left = Math.max(0, Math.min(r.right, innerWidth) - button.offsetWidth - 4) + 'px';
+        button.style.top = Math.max(button.offsetHeight, Math.min(r.bottom, innerHeight) - 2) + 'px';
+        button.title = 'Insert a line break after this ' + (block.matches('.grid') ? 'grid' : block.tagName.toLowerCase());
+    }
+    function findBlock(el) {
+        let block = el.closest(selector);
+        while (block && editor.contains(block)) {
+            // A break between grid cells would create an extra grid item.
+            // A break inside a list would violate its structure.
+            if (!block.parentElement.matches('.grid, ul, ol, table, thead, tbody, tfoot, tr, details')) return block;
+            block = block.parentElement.closest(selector);
+        }
+        return null;
+    }
+    document.addEventListener('pointermove', event => {
+        if (button.contains(event.target)) { clearTimeout(hideTimer); return; }
+        if (event.buttons) { hide(); return; }
+        const block = editor.contains(event.target) ? findBlock(event.target) : null;
+        if (block) show(block);
+        else if (target && !hideTimer) hideTimer = setTimeout(() => { hideTimer = null; hide(); }, 180);
+    });
+    button.addEventListener('pointerenter', () => { clearTimeout(hideTimer); hideTimer = null; });
+    button.addEventListener('mousedown', event => event.preventDefault());
+    button.addEventListener('click', () => {
+        const block = target;
+        if (!block || !editor.contains(block)) { hide(); return; }
+        const br = document.createElement('br');
+        block.after(br);
+        // A terminal break needs a second break to keep a visible caret line.
+        let next = br.nextSibling;
+        while (next && (next.nodeType === Node.COMMENT_NODE || (next.nodeType === Node.TEXT_NODE && !next.textContent.trim()))) next = next.nextSibling;
+        if (!next) br.after(document.createElement('br'));
+        hide();
+        editor.focus({preventScroll: true});
+        const range = document.createRange();
+        range.setStartBefore(br);
+        range.collapse(true);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        editor.dispatchEvent(new Event('input', {bubbles: true}));
+    });
+    window.addEventListener('scroll', hide, true);
+    window.addEventListener('resize', hide);
+    document.addEventListener('keydown', hide);
+    hide();
+})();
+</script>
+</body></html>
