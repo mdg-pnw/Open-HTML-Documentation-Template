@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>Editable document template</title><style>
+        :root {
+            color-scheme: light;
+            --ink: #172b4d;
+            --muted: #526079;
+            --line: #dce2eb;
+            --accent: #1456b8;
+            --surface: #f4f7fb
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--surface);
+            color: var(--ink);
+            font: 16px/1.6 system-ui, sans-serif
+        }
+
+        main {
+            max-width: 960px;
+            margin: auto;
+            padding: 40px 24px
+        }
+
+        header {
+            padding: 30px 32px;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-top: 5px solid var(--accent);
+            border-radius: 12px
+        }
+
+        h1 {
+            font-size: clamp(28px, 4vw, 42px);
+            line-height: 1.15;
+            margin: 12px 0
+        }
+
+        h2 {
+            font-size: 21px;
+            margin: 0 0 12px
+        }
+
+        p {
+            margin: 8px 0
+        }
+
+        small,
+        .muted {
+            color: var(--muted)
+        }
+
+        .tag {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .09em;
+            text-transform: uppercase;
+            color: var(--accent)
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 16px;
+            margin: 20px 0
+        }
+
+        section {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 24px;
+            margin: 16px 0
+        }
+
+        .grid section {
+            margin: 0
+        }
+
+        ul {
+            padding-left: 22px;
+            margin: 8px 0
+        }
+
+        li+li {
+            margin-top: 6px
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left
+        }
+
+        th,
+        td {
+            padding: 12px 8px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top
+        }
+
+        th {
+            font-size: 13px;
+            color: var(--muted)
+        }
+
+        .notice {
+            border-left: 4px solid #a86b16;
+            background: #fffaf0
+        }
+
+        a {
+            color: var(--accent);
+            overflow-wrap: anywhere
+        }
+
+        footer {
+            font-size: 13px;
+            color: var(--muted);
+            padding: 12px 0
+        }
+
+        @media print {
+            body {
+                background: white
+            }
+
+            main {
+                padding: 0
+            }
+
+            section,
+            header {
+                break-inside: avoid
+            }
+        }
+
+        @media(max-width:500px) {
+            main {
+                padding: 16px
+            }
+
+            header,
+            section {
+                padding: 18px
+            }
+        }
+    
+main:focus { outline: none; }
+main > br { display: block; }
+
+/* Reusable block styles */
+
+/* Expand blocks */
+details.expand { border: 1px solid var(--line); border-radius: 8px; background: #fff; margin: 12px 0; }
+details.expand > summary { cursor: pointer; font-weight: 600; padding: 12px 16px; background: var(--surface); border-radius: 8px; }
+details.expand[open] > summary { border-bottom: 1px solid var(--line); border-radius: 8px 8px 0 0; }
+details.expand > .expand-content { padding: 12px 16px; }
+details.expand > .expand-content > :first-child { margin-top: 0; }
+details.expand > .expand-content > :last-child { margin-bottom: 0; }
+
+.grid.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid.grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > * { min-width: 0; }
+.callout { border: 1px solid var(--line); border-left: 4px solid; border-radius: 8px; padding: 16px 20px; margin: 12px 0; }
+.callout.info { background: #eff6ff; border-left-color: #1456b8; }
+.callout.warning { background: #fffaf0; border-left-color: #a86b16; }
+.callout.question { background: #f5f0ff; border-left-color: #7652b5; }
+.callout > :first-child { margin-top: 0; }
+.callout > :last-child { margin-bottom: 0; }
+h3 { font-size: 18px; margin: 16px 0 8px; }
+h4 { font-size: 16px; margin: 12px 0 8px; }
+h5, h6 { font-size: 14px; margin: 12px 0 6px; }
+ol { padding-left: 22px; margin: 8px 0; }
+table td:first-child { font-weight: inherit; width: auto; }
+table.key-value td:first-child, table.key-value th[scope="row"] { font-weight: 600; width: 32%; }
+table.striped tbody tr:nth-child(odd) { background: var(--surface); }
+table.bordered th, table.bordered td { border: 1px solid var(--line); }
+table th[scope="row"] { color: var(--ink); font-size: inherit; }
+caption { text-align: left; font-weight: 600; margin-bottom: 8px; }
+blockquote { margin: 12px 0; padding: 8px 16px; border-left: 4px solid var(--line); color: var(--muted); }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface); padding: 12px; border-radius: 6px; }
+code { font-family: ui-monospace, monospace; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+@media (max-width: 600px) { .grid.grid-2, .grid.grid-3 { grid-template-columns: 1fr; } }
+
+/* Plain text sections: structure without panel decoration. */
+section.plain-text {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    margin: 12px 0;
+}
+section.plain-text > :first-child { margin-top: 0; }
+section.plain-text > :last-child { margin-bottom: 0; }
+
+/* Inline code and code blocks */
+:not(pre) > code { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 1px 4px; overflow-wrap: anywhere; }
+pre > code { padding: 0; border: 0; background: transparent; }
+pre { tab-size: 4; }
+</style></head><body>
+<main contenteditable="true" spellcheck="true">
+<header><div class="tag">Document category</div><h1>Document title</h1><p>Document overview.</p><small>Additional details</small></header>
+<br/>
+<section><h2>Section title</h2><p>Enter content here.</p></section>
+<br/>
+</main></body></html>

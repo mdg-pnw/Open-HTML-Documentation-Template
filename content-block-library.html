@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>Content block library</title><style>
+        :root {
+            color-scheme: light;
+            --ink: #172b4d;
+            --muted: #526079;
+            --line: #dce2eb;
+            --accent: #1456b8;
+            --surface: #f4f7fb
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--surface);
+            color: var(--ink);
+            font: 16px/1.6 system-ui, sans-serif
+        }
+
+        main {
+            max-width: 960px;
+            margin: auto;
+            padding: 40px 24px
+        }
+
+        header {
+            padding: 30px 32px;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-top: 5px solid var(--accent);
+            border-radius: 12px
+        }
+
+        h1 {
+            font-size: clamp(28px, 4vw, 42px);
+            line-height: 1.15;
+            margin: 12px 0
+        }
+
+        h2 {
+            font-size: 21px;
+            margin: 0 0 12px
+        }
+
+        p {
+            margin: 8px 0
+        }
+
+        small,
+        .muted {
+            color: var(--muted)
+        }
+
+        .tag {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .09em;
+            text-transform: uppercase;
+            color: var(--accent)
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 16px;
+            margin: 20px 0
+        }
+
+        section {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 24px;
+            margin: 16px 0
+        }
+
+        .grid section {
+            margin: 0
+        }
+
+        ul {
+            padding-left: 22px;
+            margin: 8px 0
+        }
+
+        li+li {
+            margin-top: 6px
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left
+        }
+
+        th,
+        td {
+            padding: 12px 8px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top
+        }
+
+        th {
+            font-size: 13px;
+            color: var(--muted)
+        }
+
+        .notice {
+            border-left: 4px solid #a86b16;
+            background: #fffaf0
+        }
+
+        a {
+            color: var(--accent);
+            overflow-wrap: anywhere
+        }
+
+        footer {
+            font-size: 13px;
+            color: var(--muted);
+            padding: 12px 0
+        }
+
+        @media print {
+            body {
+                background: white
+            }
+
+            main {
+                padding: 0
+            }
+
+            section,
+            header {
+                break-inside: avoid
+            }
+        }
+
+        @media(max-width:500px) {
+            main {
+                padding: 16px
+            }
+
+            header,
+            section {
+                padding: 18px
+            }
+        }
+    
+.library-item { position: relative; margin: 28px 0; padding: 12px; border: 1px dashed var(--line); border-radius: 8px; }
+.library-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.copy { position:absolute; top: 6px; right: 8px; padding: 5px 12px; border: 0; border-radius: 4px; background: var(--accent); color: white; cursor:pointer; opacity:0; }
+.library-item:hover .copy, .library-item:focus-within .copy { opacity:1; }
+@media (hover: none) { .copy { opacity: 1; } }
+.preview > section { margin: 0; }
+
+/* Reusable block styles */
+
+/* Expand blocks */
+details.expand { border: 1px solid var(--line); border-radius: 8px; background: #fff; margin: 12px 0; }
+details.expand > summary { cursor: pointer; font-weight: 600; padding: 12px 16px; background: var(--surface); border-radius: 8px; }
+details.expand[open] > summary { border-bottom: 1px solid var(--line); border-radius: 8px 8px 0 0; }
+details.expand > .expand-content { padding: 12px 16px; }
+details.expand > .expand-content > :first-child { margin-top: 0; }
+details.expand > .expand-content > :last-child { margin-bottom: 0; }
+
+.grid.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid.grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > * { min-width: 0; }
+.callout { border: 1px solid var(--line); border-left: 4px solid; border-radius: 8px; padding: 16px 20px; margin: 12px 0; }
+.callout.info { background: #eff6ff; border-left-color: #1456b8; }
+.callout.warning { background: #fffaf0; border-left-color: #a86b16; }
+.callout.question { background: #f5f0ff; border-left-color: #7652b5; }
+.callout > :first-child { margin-top: 0; }
+.callout > :last-child { margin-bottom: 0; }
+h3 { font-size: 18px; margin: 16px 0 8px; }
+h4 { font-size: 16px; margin: 12px 0 8px; }
+h5, h6 { font-size: 14px; margin: 12px 0 6px; }
+ol { padding-left: 22px; margin: 8px 0; }
+table td:first-child { font-weight: inherit; width: auto; }
+table.key-value td:first-child, table.key-value th[scope="row"] { font-weight: 600; width: 32%; }
+table.striped tbody tr:nth-child(odd) { background: var(--surface); }
+table.bordered th, table.bordered td { border: 1px solid var(--line); }
+table th[scope="row"] { color: var(--ink); font-size: inherit; }
+caption { text-align: left; font-weight: 600; margin-bottom: 8px; }
+blockquote { margin: 12px 0; padding: 8px 16px; border-left: 4px solid var(--line); color: var(--muted); }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface); padding: 12px; border-radius: 6px; }
+code { font-family: ui-monospace, monospace; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+@media (max-width: 600px) { .grid.grid-2, .grid.grid-3 { grid-template-columns: 1fr; } }
+
+.library-group { margin-top: 36px; }
+.library-group > h2 { border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.library-item { margin: 14px 0; }
+.library-label { padding-right: 105px; }
+.library-nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.preview > :first-child { margin-top: 0; }
+
+/* Plain text sections: structure without panel decoration. */
+section.plain-text {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    margin: 12px 0;
+}
+section.plain-text > :first-child { margin-top: 0; }
+section.plain-text > :last-child { margin-bottom: 0; }
+
+/* Inline code and code blocks */
+:not(pre) > code { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 1px 4px; overflow-wrap: anywhere; }
+pre > code { padding: 0; border: 0; background: transparent; }
+pre { tab-size: 4; }
+
+.library-group > summary { font-size: 20px; }
+.library-item > .library-tip { margin: 8px 0 0; font-size: 14px; }
+.library-tip > summary { padding: 6px 12px !important; font-weight: 500 !important; }
+.library-item:focus-within > .copy { opacity: 1; visibility: visible; }
+.library-tip pre { margin: 8px 0; }
+
+/* Generator controls (library only) */
+.generator-form { display:grid; gap:10px; margin:12px 0; }
+.generator-form label { display:grid; gap:4px; font-size:14px; font-weight:600; }
+.generator-form :is(input:not([type=checkbox]),select,textarea) { width:100%; padding:8px; border:1px solid var(--line); border-radius:4px; font:inherit; background:white; color:var(--ink); }
+.generator-form textarea { min-height:90px; resize:vertical; }
+.generator-form .check { display:flex; align-items:center; gap:8px; }
+.generator-form .fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; }
+.generator .copy { position:static; opacity:1; visibility:visible; margin:8px 0; }
+.generator .preview { overflow-wrap:anywhere; overflow:auto; }
+.generator .copy:disabled { opacity:.5; cursor:not-allowed; }
+.generator-error { color:#a12622; font-size:13px; }
+
+/* Library interface only; these styles are not copied. */
+.library-group > .expand-content { background: #eef2f6; padding: 20px; }
+.library-item { background: #fff; border: 1px solid #c5ced9; border-radius: 8px; padding: 18px; margin: 0 0 24px; box-shadow: 0 2px 4px #172b4d0d; }
+.library-item:last-child { margin-bottom: 0; }
+.library-label { font-size: 15px; font-weight: 700; color: var(--ink); min-height: 30px; margin-bottom: 12px; padding-right: 110px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.library-item > .copy { position: absolute; top: 14px; right: 18px; opacity: 1; visibility: visible; margin: 0; }
+.library-item > .preview { border: 1px solid var(--line); border-radius: 4px; padding: 16px; background: #fff; overflow: auto; }
+.library-item > .library-tip { margin-top: 16px; }
+.generator-form { background: #f4f7fb; padding: 14px; border-radius: 4px; }
+.generator-error:empty { display: none; }
+.list-help { font-size: 13px; color: var(--muted); }
+[data-generator="list"] textarea { font-family: ui-monospace, monospace; white-space: pre; tab-size: 4; }
+@media(max-width:500px) { .library-group > .expand-content { padding: 10px; } .library-item { padding: 12px; } .library-item > .copy { right: 12px; top: 10px; } .library-item > .preview { padding: 8px; } }
+</style></head><body><main><h1>Content block library</h1><p>Open a category and use the copy button on a block. Paste document blocks between sections, or paste individual elements inside a section. Blocks include a trailing line break; inline elements do not. CSS template tips show optional stylesheet rules and are not copied.</p><nav aria-label="Block categories" class="library-nav"><a href="#document-blocks">Document blocks</a><a href="#notifications">Notifications</a><a href="#headings-and-text">Headings and text</a><a href="#lists">Lists</a><a href="#tables">Tables</a><a href="#expand-blocks">Expand blocks</a><a href="#code">Code</a><a href="#generators">Generators</a></nav>
+<details class="expand library-group" id="document-blocks"><summary>Document blocks</summary><div class="expand-content">
+<div class="library-item"><div class="library-label">Header</div><button class="copy" type="button">Copy block</button><div class="preview"><header><div class="tag">Document category</div><h1>Document title</h1><p>Document overview.</p><small>Additional details</small></header><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Control the document header independently of ordinary sections.</p><pre><code>header { border-top: 4px solid var(--accent); padding: 24px; }</code></pre></div></details></div>
+<div class="library-item"><div class="library-label">Text section</div><button class="copy" type="button">Copy block</button><div class="preview"><section><h2>Section title</h2><p>Enter content here.</p></section><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Target panel sections without affecting plain text sections.</p><pre><code>section:not(.plain-text) { border: 1px solid var(--line); padding: 24px; }</code></pre></div></details></div>
+<div class="library-item"><div class="library-label">List section</div><button class="copy" type="button">Copy block</button><div class="preview"><section><h2>List title</h2><ul><li>First item</li><li>Second item</li></ul></section><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Adjust list spacing within panel sections.</p><pre><code>section:not(.plain-text) &gt; ul { padding-left: 28px; }</code></pre></div></details></div>
+<div class="library-item"><div class="library-label">Two-column grid</div><button class="copy" type="button">Copy block</button><div class="preview"><div class="grid grid-2"><section><h2>Column 1</h2><p>Enter content here.</p></section><section><h2>Column 2</h2><p>Enter content here.</p></section></div><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Change the column widths or spacing; retain a single-column layout on narrow screens.</p><pre><code>.grid.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 600px) { .grid.grid-2 { grid-template-columns: 1fr; } }</code></pre></div></details></div>
+<div class="library-item"><div class="library-label">Three-column grid</div><button class="copy" type="button">Copy block</button><div class="preview"><div class="grid grid-3"><section><h2>Column 1</h2><p>Enter content here.</p></section><section><h2>Column 2</h2><p>Enter content here.</p></section><section><h2>Column 3</h2><p>Enter content here.</p></section></div><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Change the column widths or spacing; retain a single-column layout on narrow screens.</p><pre><code>.grid.grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 600px) { .grid.grid-3 { grid-template-columns: 1fr; } }</code></pre></div></details></div>
+<div class="library-item"><div class="library-label">Table section</div><button class="copy" type="button">Copy block</button><div class="preview"><section><h2>Table title</h2><table class="key-value"><thead><tr><th scope="col">Name</th><th scope="col">Description</th></tr></thead><tbody><tr><td>Item 1</td><td>Description</td></tr><tr><td>Item 2</td><td>Description</td></tr></tbody></table></section><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Style tables within sections independently.</p><pre><code>section &gt; table { width: 100%; margin-top: 12px; }</code></pre></div></details></div>
+<div class="library-item"><div class="library-label">Footer</div><button class="copy" type="button">Copy block</button><div class="preview"><footer>Source or additional information.</footer><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Style source notes separately from document content.</p><pre><code>footer { font-size: 12px; color: var(--muted); }</code></pre></div></details></div>
+</div></details>
+<details class="expand library-group" id="notifications"><summary>Notifications</summary><div class="expand-content">
+<div class="library-item"><div class="library-label">Notice section</div><button class="copy" type="button">Copy block</button><div class="preview"><section class="notice"><h2>Notice</h2><p>Enter important information here.</p></section><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Change the notice panel background and accent.</p><pre><code>section.notice { background: #fffaf0; border-left: 4px solid #a86b16; }</code></pre></div></details></div>
+<div class="library-item"><div class="library-label">Info callout</div><button class="copy" type="button">Copy block</button><div class="preview"><div class="callout info"><h3>Info</h3><p>Enter info content here.</p></div><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Change the color of this callout independently.</p><pre><code>.callout.info { background: #eff6ff; border-left-color: #1456b8; }</code></pre></div></details></div>
+<div class="library-item"><div class="library-label">Warning callout</div><button class="copy" type="button">Copy block</button><div class="preview"><div class="callout warning"><h3>Warning</h3><p>Enter warning content here.</p></div><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Change the color of this callout independently.</p><pre><code>.callout.warning { background: #fffaf0; border-left-color: #a86b16; }</code></pre></div></details></div>
+<div class="library-item"><div class="library-label">Question callout</div><button class="copy" type="button">Copy block</button><div class="preview"><div class="callout question"><h3>Question</h3><p>Enter question content here.</p></div><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Change the color of this callout independently.</p><pre><code>.callout.question { background: #f5f0ff; border-left-color: #7652b5; }</code></pre></div></details></div>
+</div></details>
+<details class="expand library-group" id="headings-and-text"><summary>Headings and text</summary><div class="expand-content">
+<div class="library-item"><div class="library-label">Heading 1</div><button class="copy" type="button">Copy block</button><div class="preview"><section class="plain-text"><h1>Heading 1</h1><p>Enter content here.</p></section><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Target the whole plain section based on its direct heading, without affecting nested sections.</p><pre><code>section.plain-text:has(&gt; h1) { padding-left: 16px; border-left: 2px solid var(--line); }
+section.plain-text &gt; h1 { color: var(--accent); }</code></pre></div></details></div>
+<div class="library-item"><div class="library-label">Heading 2</div><button class="copy" type="button">Copy block</button><div class="preview"><section class="plain-text"><h2>Heading 2</h2><p>Enter content here.</p></section><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Target the whole plain section based on its direct heading, without affecting nested sections.</p><pre><code>section.plain-text:has(&gt; h2) { padding-left: 16px; border-left: 2px solid var(--line); }
+section.plain-text &gt; h2 { color: var(--accent); }</code></pre></div></details></div>
+<div class="library-item"><div class="library-label">Heading 3</div><button class="copy" type="button">Copy block</button><div class="preview"><section class="plain-text"><h3>Heading 3</h3><p>Enter content here.</p></section><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Target the whole plain section based on its direct heading, without affecting nested sections.</p><pre><code>section.plain-text:has(&gt; h3) { padding-left: 16px; border-left: 2px solid var(--line); }
+section.plain-text &gt; h3 { color: var(--accent); }</code></pre></div></details></div>
+<div class="library-item"><div class="library-label">Heading 4</div><button class="copy" type="button">Copy block</button><div class="preview"><section class="plain-text"><h4>Heading 4</h4><p>Enter content here.</p></section><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Target the whole plain section based on its direct heading, without affecting nested sections.</p><pre><code>section.plain-text:has(&gt; h4) { padding-left: 16px; border-left: 2px solid var(--line); }
+section.plain-text &gt; h4 { color: var(--accent); }</code></pre></div></details></div>
+<div class="library-item"><div class="library-label">Heading 5</div><button class="copy" type="button">Copy block</button><div class="preview"><section class="plain-text"><h5>Heading 5</h5><p>Enter content here.</p></section><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Target the whole plain section based on its direct heading, without affecting nested sections.</p><pre><code>section.plain-text:has(&gt; h5) { padding-left: 16px; border-left: 2px solid var(--line); }
+section.plain-text &gt; h5 { color: var(--accent); }</code></pre></div></details></div>
+<div class="library-item"><div class="library-label">Heading 6</div><button class="copy" type="button">Copy block</button><div class="preview"><section class="plain-text"><h6>Heading 6</h6><p>Enter content here.</p></section><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Target the whole plain section based on its direct heading, without affecting nested sections.</p><pre><code>section.plain-text:has(&gt; h6) { padding-left: 16px; border-left: 2px solid var(--line); }
+section.plain-text &gt; h6 { color: var(--accent); }</code></pre></div></details></div>
+<div class="library-item"><div class="library-label">Paragraph</div><button class="copy" type="button">Copy block</button><div class="preview"><p>Enter content here.</p><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Set paragraph spacing in the template.</p><pre><code>p { margin: 8px 0; line-height: 1.6; }</code></pre></div></details></div>
+<div class="library-item"><div class="library-label">Quote</div><button class="copy" type="button">Copy block</button><div class="preview"><blockquote>Enter quoted content here.</blockquote><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Set quote indentation and accent.</p><pre><code>blockquote { border-left: 4px solid var(--line); padding-left: 16px; }</code></pre></div></details></div>
+
+<div class="library-item"><div class="library-label">Horizontal divider</div><button class="copy" type="button">Copy block</button><div class="preview"><hr/><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Control separator thickness and spacing.</p><pre><code>hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }</code></pre></div></details></div>
+</div></details>
+<details class="expand library-group" id="lists"><summary>Lists</summary><div class="expand-content">
+<div class="library-item"><div class="library-label">Unordered list</div><button class="copy" type="button">Copy block</button><div class="preview"><ul><li>First item</li><li>Second item</li><li>Third item</li></ul><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Choose the bullet type and indentation.</p><pre><code>ul { list-style-type: square; padding-left: 24px; }</code></pre></div></details></div>
+<div class="library-item"><div class="library-label">Ordered list</div><button class="copy" type="button">Copy block</button><div class="preview"><ol><li>First step</li><li>Second step</li><li>Third step</li></ol><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Choose numbering style.</p><pre><code>ol { list-style-type: decimal; padding-left: 24px; }</code></pre></div></details></div>
+<div class="library-item"><div class="library-label">Nested list</div><button class="copy" type="button">Copy block</button><div class="preview"><ul><li>First item<ul><li>Nested item</li><li>Nested item</li></ul></li><li>Second item</li></ul><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Style nested bullets separately.</p><pre><code>ul ul { list-style-type: circle; }</code></pre></div></details></div>
+</div></details>
+<details class="expand library-group" id="tables"><summary>Tables</summary><div class="expand-content">
+<div class="library-item"><div class="library-label">Two-column table</div><button class="copy" type="button">Copy block</button><div class="preview"><table><thead><tr><th scope="col">Column 1</th><th scope="col">Column 2</th></tr></thead><tbody><tr><td>Value</td><td>Value</td></tr><tr><td>Value</td><td>Value</td></tr><tr><td>Value</td><td>Value</td></tr></tbody></table><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Adjust ordinary table cell spacing and heading alignment.</p><pre><code>table { width: 100%; border-collapse: collapse; }
+th, td { padding: 8px 12px; text-align: left; }</code></pre></div></details></div>
+<div class="library-item"><div class="library-label">Three-column table</div><button class="copy" type="button">Copy block</button><div class="preview"><table><thead><tr><th scope="col">Column 1</th><th scope="col">Column 2</th><th scope="col">Column 3</th></tr></thead><tbody><tr><td>Value</td><td>Value</td><td>Value</td></tr><tr><td>Value</td><td>Value</td><td>Value</td></tr><tr><td>Value</td><td>Value</td><td>Value</td></tr></tbody></table><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Adjust ordinary table cell spacing and heading alignment.</p><pre><code>table { width: 100%; border-collapse: collapse; }
+th, td { padding: 8px 12px; text-align: left; }</code></pre></div></details></div>
+<div class="library-item"><div class="library-label">Four-column table</div><button class="copy" type="button">Copy block</button><div class="preview"><table><thead><tr><th scope="col">Column 1</th><th scope="col">Column 2</th><th scope="col">Column 3</th><th scope="col">Column 4</th></tr></thead><tbody><tr><td>Value</td><td>Value</td><td>Value</td><td>Value</td></tr><tr><td>Value</td><td>Value</td><td>Value</td><td>Value</td></tr><tr><td>Value</td><td>Value</td><td>Value</td><td>Value</td></tr></tbody></table><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Adjust ordinary table cell spacing and heading alignment.</p><pre><code>table { width: 100%; border-collapse: collapse; }
+th, td { padding: 8px 12px; text-align: left; }</code></pre></div></details></div>
+<div class="library-item"><div class="library-label">Key-value table</div><button class="copy" type="button">Copy block</button><div class="preview"><table class="key-value"><tbody><tr><th scope="row">Property 1</th><td>Value</td></tr><tr><th scope="row">Property 2</th><td>Value</td></tr><tr><th scope="row">Property 3</th><td>Value</td></tr></tbody></table><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Set the label column width.</p><pre><code>table.key-value th[scope="row"], table.key-value td:first-child { width: 32%; font-weight: 600; }</code></pre></div></details></div>
+<div class="library-item"><div class="library-label">Striped table</div><button class="copy" type="button">Copy block</button><div class="preview"><table class="striped"><thead><tr><th scope="col">Column 1</th><th scope="col">Column 2</th><th scope="col">Column 3</th></tr></thead><tbody><tr><td>Value</td><td>Value</td><td>Value</td></tr><tr><td>Value</td><td>Value</td><td>Value</td></tr><tr><td>Value</td><td>Value</td><td>Value</td></tr></tbody></table><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Change alternating row backgrounds.</p><pre><code>table.striped tbody tr:nth-child(odd) { background: var(--surface); }</code></pre></div></details></div>
+<div class="library-item"><div class="library-label">Bordered table</div><button class="copy" type="button">Copy block</button><div class="preview"><table class="bordered"><thead><tr><th scope="col">Column 1</th><th scope="col">Column 2</th><th scope="col">Column 3</th></tr></thead><tbody><tr><td>Value</td><td>Value</td><td>Value</td></tr><tr><td>Value</td><td>Value</td><td>Value</td></tr><tr><td>Value</td><td>Value</td><td>Value</td></tr></tbody></table><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Set borders on every cell.</p><pre><code>table.bordered :is(th, td) { border: 1px solid var(--line); }</code></pre></div></details></div>
+<div class="library-item"><div class="library-label">Table with caption</div><button class="copy" type="button">Copy block</button><div class="preview"><table><caption>Table caption</caption><thead><tr><th scope="col">Column 1</th><th scope="col">Column 2</th><th scope="col">Column 3</th></tr></thead><tbody><tr><td>Value</td><td>Value</td><td>Value</td></tr><tr><td>Value</td><td>Value</td><td>Value</td></tr><tr><td>Value</td><td>Value</td><td>Value</td></tr></tbody></table><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Control caption placement and appearance.</p><pre><code>table caption { caption-side: top; text-align: left; font-weight: 600; }</code></pre></div></details></div>
+</div></details>
+<details class="expand library-group" id="expand-blocks"><summary>Expand blocks</summary><div class="expand-content">
+<div class="library-item" data-expand-default="true"><div class="library-label">Open by default</div><button class="copy" type="button">Copy block</button><div class="preview"><details class="expand" open=""><summary>Expand title</summary><div class="expand-content"><p>Enter expandable content here.</p></div></details><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>The open attribute determines the initial state. Style the summary and expanded state separately.</p><pre><code>details.expand &gt; summary { cursor: pointer; font-weight: 600; }
+details.expand[open] &gt; summary { border-bottom: 1px solid var(--line); }</code></pre></div></details></div>
+<div class="library-item" data-expand-default="false"><div class="library-label">Closed by default</div><button class="copy" type="button">Copy block</button><div class="preview"><details class="expand"><summary>Expand title</summary><div class="expand-content"><p>Enter expandable content here.</p></div></details><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>The open attribute determines the initial state. Style the summary and expanded state separately.</p><pre><code>details.expand &gt; summary { cursor: pointer; font-weight: 600; }
+details.expand[open] &gt; summary { border-bottom: 1px solid var(--line); }</code></pre></div></details></div>
+</div></details>
+<details class="expand library-group" id="code"><summary>Code</summary><div class="expand-content"><div class="library-item"><div class="library-label">Code block</div><button class="copy" type="button">Copy block</button><div class="preview"><pre><code>Enter code here.</code></pre><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Preserve whitespace and allow long lines to scroll if preferred.</p><pre><code>pre { white-space: pre; overflow-x: auto; overflow-wrap: normal; }
+pre &gt; code { font-family: ui-monospace, monospace; }</code></pre></div></details></div><div class="library-item" data-inline="true"><div class="library-label">Inline code</div><button class="copy" type="button">Copy inline</button><div class="preview"><code>example</code></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Style inline code without affecting code blocks. This element omits the trailing line break so it can be inserted mid-sentence.</p><pre><code>:not(pre) &gt; code { background: var(--surface); padding: 1px 4px; border-radius: 4px; }</code></pre></div></details></div></div></details><details class="expand library-group" id="generators"><summary>Generators</summary><div class="expand-content"><p>Configure a generator, review its preview, and copy the generated HTML into any compatible template. Forms and preview controls are not copied.</p><div class="library-item generator" data-generator="link" data-inline="true"><div class="library-label">Hyperlink</div><form class="generator-form"><label>Link text<input name="text" value="Reference documentation" required></label><label>Destination (https, http, mailto, tel or #anchor)<input name="url" value="https://example.com" required></label><label class="check"><input type="checkbox" name="newtab"> Open in a new tab</label></form><p class="generator-error" role="status"></p><div class="preview"></div><button class="copy" type="button">Copy inline</button><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Links inherit the receiving template styling. No trailing break is added.</p><pre><code>a { color: var(--accent); text-decoration: underline; }</code></pre></div></details></div><div class="library-item generator" data-generator="table" ><div class="library-label">Custom table</div><form class="generator-form"><div class="fields"><label>Body rows<input name="rows" type="number" min="1" max="50" value="3" required></label><label>Columns<input name="cols" type="number" min="1" max="12" value="3" required></label><label>Style<select name="style"><option value="">Standard</option><option>striped</option><option>bordered</option></select></label></div><label>Caption (optional)<input name="caption"></label><label>Column headings (optional, one per line)<textarea name="headings" placeholder="Name&#10;Description"></textarea></label><label class="check"><input name="header" type="checkbox" checked> Include column headers</label><label class="check"><input name="rowheader" type="checkbox"> Include row headers</label></form><p class="generator-error" role="status"></p><div class="preview"></div><button class="copy" type="button">Copy block</button><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Column and row headers can be enabled independently. Style row headers with th[scope="row"] and column headers with th[scope="col"].</p><pre><code>table.bordered :is(th, td) { border: 1px solid var(--line); }</code></pre></div></details></div><div class="library-item generator" data-generator="list" ><div class="library-label">Markdown list</div><form class="generator-form"><label>Markdown list<textarea name="items" rows="9" required spellcheck="false">- First item
+  - Nested item
+  - Another nested item
+- Second item
+  1. First step
+  2. Second step</textarea></label><p class="list-help">Use -, + or * for bullets, or 1. for numbered items. Indent with spaces or Tab (inserts four spaces). Align sibling items at the same indentation. Ordered lists start at the first item's number.</p></form><p class="generator-error" role="status"></p><div class="preview"></div><button class="copy" type="button">Copy block</button><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Nested lists inherit the receiving template. Use ul ul or ol ol to customize nested list markers.</p><pre><code>ol { list-style-type: decimal; }
+ul { list-style-type: square; }</code></pre></div></details></div><div class="library-item generator" data-generator="expand" ><div class="library-label">Custom expand block</div><form class="generator-form"><label>Title<input name="title" value="Expand title" required></label><label>Content<textarea name="content">Enter expandable content here.</textarea></label><label class="check"><input name="open" type="checkbox"> Open by default</label></form><p class="generator-error" role="status"></p><div class="preview"></div><button class="copy" type="button">Copy block</button><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>The open attribute sets the initial state.</p><pre><code>details.expand &gt; summary { font-weight: 600; cursor: pointer; }</code></pre></div></details></div></div></details><p aria-live="polite" id="status" role="status"></p></main>
+<script>
+
+// Generate clean DOM fragments; user text is never interpreted as HTML.
+function makeElement(tag, text) {
+    const el = document.createElement(tag);
+    if (text !== undefined) el.textContent = text;
+    return el;
+}
+// Parse list-only Markdown, not arbitrary HTML or full Markdown.
+function parseMarkdownList(source) {
+    const lines = source.split(/\r?\n/).filter(line => line.trim());
+    if (!lines.length) throw Error('Enter at least one list item.');
+    const fragment = document.createDocumentFragment();
+    const stack = [];
+    let previousIndent = 0;
+    for (const [index, raw] of lines.entries()) {
+        const line = raw.replace(/^\s+/, prefix => prefix.replace(/\t/g, '    '));
+        const match = /^( *)([-+*]|\d+[.)])\s+(.+)$/.exec(line);
+        if (!match) throw Error(`Item ${index+1}: use a bullet or numbered marker followed by text.`);
+        const indent = match[1].length;
+        const type = /^\d/.test(match[2]) ? 'ol' : 'ul';
+        if (index === 0 && indent !== 0) throw Error('The first list item must not be indented.');
+        while (stack.length && indent < stack.at(-1).indent) stack.pop();
+        let current = stack.at(-1);
+        if (current && indent > current.indent && index > 0 && indent < previousIndent) throw Error(`Item ${index+1}: align indentation with an existing level.`);
+        if (!current && indent !== 0) throw Error(`Item ${index+1}: invalid indentation.`);
+        if (!current || indent > current.indent || current.type !== type) {
+            if (current && indent === current.indent) { stack.pop(); }
+            const parent = stack.at(-1);
+            const list = makeElement(type);
+            if (type === 'ol') list.start = parseInt(match[2], 10);
+            (parent ? parent.last : fragment).append(list);
+            current = {indent, type, list, last:null};
+            stack.push(current);
+        }
+        current.last = makeElement('li', match[3]);
+        current.list.append(current.last);
+        previousIndent = indent;
+    }
+    return fragment;
+}
+
+function updateGenerator(item) {
+    const form = item.querySelector('form');
+    const f = form.elements;
+    const preview = item.querySelector('.preview');
+    const button = item.querySelector('.copy');
+    const error = item.querySelector('.generator-error');
+    preview.replaceChildren();
+    error.textContent = '';
+    let root, inline = false;
+    try {
+        if (!form.checkValidity()) throw Error('Complete the required fields and use values within the indicated limits.');
+        switch (item.dataset.generator) {
+            case 'link': {
+                const url = f.url.value.trim();
+                if (!/^(https?:\/\/|mailto:|tel:|#)/i.test(url) || /[\x00-\x20]/.test(url)) throw Error('Enter a valid supported destination without spaces.');
+                if (!url.startsWith('#')) new URL(url);
+                root = makeElement('a', f.text.value);
+                root.setAttribute('href', url);
+                if (f.newtab.checked) { root.target = '_blank'; root.rel = 'noopener noreferrer'; }
+                inline = true;
+                break;
+            }
+            case 'table': {
+                const cols = Number(f.cols.value);
+                const rowHeader = f.rowheader.checked;
+                const rows = Number(f.rows.value);
+                root = makeElement('table');
+                if (f.style.value) root.className = f.style.value;
+                if (f.caption.value.trim()) root.append(makeElement('caption', f.caption.value));
+                const labels = f.headings.value.split(/\r?\n/);
+                if (f.header.checked) {
+                    const tr = root.createTHead().insertRow();
+                    for (let c=0;c<cols;c++) { const th=makeElement('th',labels[c] || `Column ${c+1}`); th.scope='col'; tr.append(th); }
+                }
+                const body = root.createTBody();
+                for (let r=0;r<rows;r++) { const tr=body.insertRow(); for(let c=0;c<cols;c++) { const cell=makeElement(rowHeader && c===0?'th':'td', rowHeader && c===0?`Property ${r+1}`:'Value'); if(rowHeader && c===0) cell.scope='row'; tr.append(cell); } }
+                break;
+            }
+            case 'list': {
+                root = parseMarkdownList(f.items.value);
+                break;
+            }
+            case 'expand': {
+                root=makeElement('details'); root.className='expand'; root.open=f.open.checked;
+                root.append(makeElement('summary',f.title.value));
+                const content=makeElement('div'); content.className='expand-content';
+                f.content.value.split(/\r?\n/).forEach(line=>content.append(makeElement('p',line)));
+                root.append(content);
+                item.dataset.expandDefault=String(f.open.checked);
+                break;
+            }
+        }
+        preview.append(root);
+        if(!inline) preview.append(makeElement('br'));
+        item.toggleAttribute('data-inline',inline);
+        button.textContent=inline?'Copy inline':'Copy block';
+        button.disabled=false;
+    } catch(e) { error.textContent=e.message; button.disabled=true; }
+}
+document.querySelectorAll('.generator').forEach(item=>{
+    const form=item.querySelector('form');
+    form.addEventListener('submit',e=>e.preventDefault());
+    if (item.dataset.generator === 'list') {
+        const area = form.elements.items;
+        area.addEventListener('keydown', e => {
+            if (e.key !== 'Tab' || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return;
+            e.preventDefault();
+            area.setRangeText('    ', area.selectionStart, area.selectionEnd, 'end');
+            updateGenerator(item);
+        });
+    }
+    form.addEventListener('input',()=>updateGenerator(item));
+    form.addEventListener('change',()=>updateGenerator(item));
+    item.querySelector('.preview').addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault();});
+    updateGenerator(item);
+});
+
+document.querySelectorAll('.library-item').forEach(item => {
+    const button = item.querySelector('.copy');
+    const preview = item.querySelector('.preview');
+    button.addEventListener('click', async () => {
+        const clone = preview.cloneNode(true);
+        if (item.hasAttribute('data-expand-default')) {
+            clone.querySelector('details').toggleAttribute('open', item.dataset.expandDefault === 'true');
+        }
+        const html = clone.innerHTML;
+        const plain = item.hasAttribute('data-expand-default') ? clone.textContent : preview.innerText;
+        let copied = false;
+        // Supply only the original markup, without computed preview styles.
+        try {
+            await navigator.clipboard.write([new ClipboardItem({
+                'text/html': new Blob([html], {type: 'text/html'}),
+                'text/plain': new Blob([plain], {type: 'text/plain'})
+            })]);
+            copied = true;
+        } catch (error) {
+            // Fallback for browsers that restrict the Clipboard API on local files.
+            const handler = event => {
+                if (!event.clipboardData) return;
+                event.clipboardData.setData('text/html', html);
+                event.clipboardData.setData('text/plain', plain);
+                event.preventDefault();
+            };
+            document.addEventListener('copy', handler);
+            try { copied = document.execCommand('copy'); }
+            catch (error) { copied = false; }
+            finally { document.removeEventListener('copy', handler); }
+        }
+        button.textContent = copied ? 'Copied!' : 'Copy failed';
+        document.getElementById('status').textContent = copied ? 'Block copied.' : 'Browser denied clipboard access.';
+        setTimeout(() => button.textContent = item.hasAttribute('data-inline') ? 'Copy inline' : 'Copy block', 1800);
+    });
+});
+
+// Open the selected category when navigating from the category links.
+document.querySelectorAll('.library-nav a').forEach(link => {
+    link.addEventListener('click', () => {
+        const category = document.getElementById(link.hash.slice(1));
+        if (category) category.open = true;
+    });
+});
+function openHashCategory() {
+    const category = document.getElementById(location.hash.slice(1));
+    if (category && category.matches('details.library-group')) category.open = true;
+}
+window.addEventListener('hashchange', openHashCategory);
+openHashCategory();
+</script></body></html>
