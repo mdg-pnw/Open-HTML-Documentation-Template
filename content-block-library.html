@@ -246,6 +246,11 @@ pre { tab-size: 4; }
 .list-help { font-size: 13px; color: var(--muted); }
 [data-generator="list"] textarea { font-family: ui-monospace, monospace; white-space: pre; tab-size: 4; }
 @media(max-width:500px) { .library-group > .expand-content { padding: 10px; } .library-item { padding: 12px; } .library-item > .copy { right: 12px; top: 10px; } .library-item > .preview { padding: 8px; } }
+
+/* Embedded image blocks */
+figure.embedded-image { margin: 16px 0; max-width: 100%; }
+figure.embedded-image img { display: block; max-width: 100%; height: auto; object-fit: contain; }
+figure.embedded-image figcaption { margin-top: 6px; color: var(--muted); font-size: .9em; }
 </style></head><body><main><h1>Content block library</h1><p>Open a category and use the copy button on a block. Paste document blocks between sections, or paste individual elements inside a section. Blocks include a trailing line break; inline elements do not. CSS template tips show optional stylesheet rules and are not copied.</p><nav aria-label="Block categories" class="library-nav"><a href="#document-blocks">Document blocks</a><a href="#notifications">Notifications</a><a href="#headings-and-text">Headings and text</a><a href="#lists">Lists</a><a href="#tables">Tables</a><a href="#expand-blocks">Expand blocks</a><a href="#code">Code</a><a href="#generators">Generators</a></nav>
 <details class="expand library-group" id="document-blocks"><summary>Document blocks</summary><div class="expand-content">
 <div class="library-item"><div class="library-label">Header</div><button class="copy" type="button">Copy block</button><div class="preview"><header><div class="tag">Document category</div><h1>Document title</h1><p>Document overview.</p><small>Additional details</small></header><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Control the document header independently of ordinary sections.</p><pre><code>header { border-top: 4px solid var(--accent); padding: 24px; }</code></pre></div></details></div>
@@ -312,7 +317,9 @@ pre &gt; code { font-family: ui-monospace, monospace; }</code></pre></div></deta
 - Second item
   1. First step
   2. Second step</textarea></label><p class="list-help">Use -, + or * for bullets, or 1. for numbered items. Indent with spaces or Tab (inserts four spaces). Align sibling items at the same indentation. Ordered lists start at the first item's number.</p></form><p class="generator-error" role="status"></p><div class="preview"></div><button class="copy" type="button">Copy block</button><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Nested lists inherit the receiving template. Use ul ul or ol ol to customize nested list markers.</p><pre><code>ol { list-style-type: decimal; }
-ul { list-style-type: square; }</code></pre></div></details></div><div class="library-item generator" data-generator="expand" ><div class="library-label">Custom expand block</div><form class="generator-form"><label>Title<input name="title" value="Expand title" required></label><label>Content<textarea name="content">Enter expandable content here.</textarea></label><label class="check"><input name="open" type="checkbox"> Open by default</label></form><p class="generator-error" role="status"></p><div class="preview"></div><button class="copy" type="button">Copy block</button><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>The open attribute sets the initial state.</p><pre><code>details.expand &gt; summary { font-weight: 600; cursor: pointer; }</code></pre></div></details></div></div></details><p aria-live="polite" id="status" role="status"></p></main>
+ul { list-style-type: square; }</code></pre></div></details></div><div class="library-item generator" data-generator="expand" ><div class="library-label">Custom expand block</div><form class="generator-form"><label>Title<input name="title" value="Expand title" required></label><label>Content<textarea name="content">Enter expandable content here.</textarea></label><label class="check"><input name="open" type="checkbox"> Open by default</label></form><p class="generator-error" role="status"></p><div class="preview"></div><button class="copy" type="button">Copy block</button><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>The open attribute sets the initial state.</p><pre><code>details.expand &gt; summary { font-weight: 600; cursor: pointer; }</code></pre></div></details></div><div class="library-item generator" data-generator="image"><div class="library-label">Embedded image</div><form class="generator-form"><label>Image file<input type="file" name="imagefile" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp,image/avif" required></label><label>Width (px, optional)<input type="number" name="width" min="1" max="20000" step="1" placeholder="Auto"></label><label>Height (px, optional)<input type="number" name="height" min="1" max="20000" step="1" placeholder="Auto"></label><label>Alternative text<input name="alt" placeholder="Describe the image"></label><label>Caption (optional)<input name="caption" placeholder="Image caption"></label><small>Dimensions define a maximum fitting box; aspect ratio is preserved. Files are embedded locally, without upload or compression.</small></form><p class="generator-error" role="status"></p><div class="preview"></div><button class="copy" type="button" disabled>Copy block</button><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Style figures, images and captions independently. Explicit dimensions are maximum bounds.</p><pre><code>figure.embedded-image { margin: 16px 0; }
+figure.embedded-image img { max-width: 100%; height: auto; }
+figure.embedded-image figcaption { font-size: .9em; }</code></pre></div></details></div></div></details><p aria-live="polite" id="status" role="status"></p></main>
 <script>
 
 // Generate clean DOM fragments; user text is never interpreted as HTML.
@@ -367,6 +374,40 @@ function updateGenerator(item) {
     try {
         if (!form.checkValidity()) throw Error('Complete the required fields and use values within the indicated limits.');
         switch (item.dataset.generator) {
+                        case 'image': {
+                const file = f.imagefile.files[0];
+                if (!file) throw Error('Choose an image file.');
+                if (item.imageFile !== file) {
+                    item.imageFile = file; item.imageData = null; item.imageError = '';
+                    if (!/^image\/(png|jpeg|gif|webp|bmp|avif)$/i.test(file.type)) {
+                        item.imageError = 'Choose a PNG, JPEG, GIF, WebP, BMP or AVIF image.';
+                    } else {
+                        const reader = new FileReader();
+                        reader.onerror = () => { if(item.imageFile === file) { item.imageError = 'Unable to read image.'; updateGenerator(item); } };
+                        reader.onload = () => {
+                            const image = new Image();
+                            image.onload = () => { if(item.imageFile === file) { item.imageData = {url:reader.result, width:image.naturalWidth, height:image.naturalHeight}; updateGenerator(item); if(item.closest('#slash-panel')) button.textContent='Insert'; } };
+                            image.onerror = () => { if(item.imageFile === file) { item.imageError='Unable to decode image.'; updateGenerator(item); } };
+                            image.src = reader.result;
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                }
+                if (item.imageError) throw Error(item.imageError);
+                if (!item.imageData) throw Error('Reading image…');
+                const data = item.imageData;
+                root = makeElement('figure'); root.className = 'embedded-image';
+                const img = makeElement('img'); img.src = data.url; img.alt = f.alt.value;
+                // Derive a proportional display width from either or both requested bounds.
+                const w = Number(f.width.value), h = Number(f.height.value);
+                if (w || h) {
+                    const scale = Math.min(w ? w/data.width : Infinity, h ? h/data.height : Infinity);
+                    img.width = Math.max(1, Math.round(data.width * scale));
+                }
+                root.append(img);
+                if (f.caption.value.trim()) root.append(makeElement('figcaption', f.caption.value));
+                break;
+            }
             case 'inline-code': {
                 if (!f.code.value.trim()) throw Error('Enter code text.');
                 root = makeElement('code', f.code.value);
