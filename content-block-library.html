@@ -311,7 +311,7 @@ details.expand[open] &gt; summary { border-bottom: 1px solid var(--line); }</cod
 details.expand[open] &gt; summary { border-bottom: 1px solid var(--line); }</code></pre></div></details></div>
 </div></details>
 <details class="expand library-group" id="code"><summary>Code</summary><div class="expand-content"><div class="library-item"><div class="library-label">Code block</div><button class="copy" type="button">Copy block</button><div class="preview"><pre><code>Enter code here.</code></pre><br/></div><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Preserve whitespace and allow long lines to scroll if preferred.</p><pre><code>pre { white-space: pre; overflow-x: auto; overflow-wrap: normal; }
-pre &gt; code { font-family: ui-monospace, monospace; }</code></pre></div></details></div><div class="library-item generator" data-generator="inline-code" data-inline="true"><div class="library-label">Inline code</div><form class="generator-form"><label>Code text<input name="code" required autocomplete="off" spellcheck="false" placeholder="Enter code"></label></form><p class="generator-error" role="status"></p><div class="preview"></div><button class="copy" type="button">Copy inline</button><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Style inline code without affecting code blocks. This element includes a trailing non-breaking space instead of a line break so normal text can resume after the code.</p><pre><code>:not(pre) &gt; code { background: var(--surface); padding: 1px 4px; border-radius: 4px; }</code></pre></div></details></div></div></details><details class="expand library-group" id="generators"><summary>Generators</summary><div class="expand-content"><p>Configure a generator, review its preview, and copy the generated HTML into any compatible template. Forms and preview controls are not copied.</p><div class="library-item generator" data-generator="link" data-inline="true"><div class="library-label">Hyperlink</div><form class="generator-form"><label>Link text<input name="text" value="Reference documentation" required></label><label>Destination (https, http, mailto, tel or #anchor)<input name="url" value="https://example.com" required></label><label class="check"><input type="checkbox" name="newtab"> Open in a new tab</label></form><p class="generator-error" role="status"></p><div class="preview"></div><button class="copy" type="button">Copy inline</button><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Links inherit the receiving template styling. No trailing break is added.</p><pre><code>a { color: var(--accent); text-decoration: underline; }</code></pre></div></details></div><div class="library-item generator" data-generator="table" ><div class="library-label">Custom table</div><form class="generator-form"><div class="fields"><label>Body rows<input name="rows" type="number" min="1" max="50" value="3" required></label><label>Columns<input name="cols" type="number" min="1" max="12" value="3" required></label><label>Style<select name="style"><option value="">Standard</option><option>striped</option><option>bordered</option></select></label></div><label>Caption (optional)<input name="caption"></label><label>Column headings (optional, one per line)<textarea name="headings" placeholder="Name&#10;Description"></textarea></label><label class="check"><input name="header" type="checkbox" checked> Include column headers</label><label class="check"><input name="rowheader" type="checkbox"> Include row headers</label></form><p class="generator-error" role="status"></p><div class="preview"></div><button class="copy" type="button">Copy block</button><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Column and row headers can be enabled independently. Style row headers with th[scope="row"] and column headers with th[scope="col"].</p><pre><code>table.bordered :is(th, td) { border: 1px solid var(--line); }</code></pre></div></details></div><div class="library-item generator" data-generator="list" ><div class="library-label">Markdown list</div><form class="generator-form"><label>Markdown list<textarea name="items" rows="9" required spellcheck="false">- First item
+pre &gt; code { font-family: ui-monospace, monospace; }</code></pre></div></details></div><div class="library-item generator" data-generator="inline-code" data-inline="true"><div class="library-label">Inline code</div><form class="generator-form"><label>Code text<input name="code" required autocomplete="off" spellcheck="false" placeholder="Enter code"></label></form><p class="generator-error" role="status"></p><div class="preview"></div><button class="copy" type="button">Copy inline</button><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Style inline code without affecting code blocks. This element includes a trailing non-breaking space instead of a line break so normal text can resume after the code.</p><pre><code>:not(pre) &gt; code { background: var(--surface); padding: 1px 4px; border-radius: 4px; }</code></pre></div></details></div></div></details><details class="expand library-group" id="generators"><summary>Generators</summary><div class="expand-content"><p>Configure a generator, review its preview, and copy the generated HTML into any compatible template. Forms and preview controls are not copied.</p><div class="library-item generator" data-generator="link" data-inline="true"><div class="library-label">Hyperlink</div><form class="generator-form"><label>Link text<input name="text" value="Reference documentation" required></label><label>Destination (https, http, mailto, tel or #anchor)<input name="url" value="https://example.com" required></label><label class="check"><input type="checkbox" name="newtab"> Open in a new tab</label></form><p class="generator-error" role="status"></p><div class="preview"></div><button class="copy" type="button">Copy inline</button><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Links inherit the receiving template styling. No trailing break is added.</p><pre><code>a { color: var(--accent); text-decoration: underline; }</code></pre></div></details></div><div class="library-item generator" data-generator="table" ><div class="library-label">Custom table</div><form class="generator-form"><div class="fields"><label>Body rows<input name="rows" type="number" min="1" max="50" value="3" required></label><label>Columns<input name="cols" type="number" min="1" max="12" value="3" required></label><label>Style<select name="style"><option value="">Standard</option><option>striped</option><option>bordered</option></select></label></div><label>Caption (optional)<input name="caption"></label><label>Markdown table (optional)<textarea name="markdown" rows="7" spellcheck="false" placeholder="| Name | Description |&#10;| --- | --- |&#10;| Item 1 | Details |"></textarea></label><p class="list-help">Paste a Markdown table to use its dimensions and cell text. Leave blank to use the row and column settings above. Header checkboxes control styling independently.</p><label class="check"><input name="header" type="checkbox" checked> Include column headers</label><label class="check"><input name="rowheader" type="checkbox"> Include row headers</label></form><p class="generator-error" role="status"></p><div class="preview"></div><button class="copy" type="button">Copy block</button><details class="expand library-tip"><summary>CSS template tips</summary><div class="expand-content"><p>Column and row headers can be enabled independently. Style row headers with th[scope="row"] and column headers with th[scope="col"].</p><pre><code>table.bordered :is(th, td) { border: 1px solid var(--line); }</code></pre></div></details></div><div class="library-item generator" data-generator="list" ><div class="library-label">Markdown list</div><form class="generator-form"><label>Markdown list<textarea name="items" rows="9" required spellcheck="false">- First item
   - Nested item
   - Another nested item
 - Second item
@@ -362,6 +362,32 @@ function parseMarkdownList(source) {
     return fragment;
 }
 
+// Parse pipe-delimited Markdown tables. Cell text is treated as literal text.
+function parseMarkdownTable(source) {
+    const lines = source.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    function splitRow(line) {
+        const cells = []; let cell = '', separators = 0;
+        for (let i=0; i<line.length; i++) {
+            const ch=line[i];
+            if (ch === '\\' && (line[i+1] === '|' || line[i+1] === '\\')) { cell += line[++i]; }
+            else if (ch === '|') { cells.push(cell.trim()); cell=''; separators++; }
+            else cell += ch;
+        }
+        cells.push(cell.trim());
+        if (line.startsWith('|')) cells.shift();
+        if (cell === '' && line.endsWith('|') && separators) cells.pop();
+        if (!separators || !cells.length) throw Error('Each Markdown table row must contain pipe separators.');
+        return cells;
+    }
+    const rows = lines.map(splitRow);
+    if (rows.length < 2 || !rows[1].every(c => /^:?-{3,}:?$/.test(c))) throw Error('Add a Markdown separator row, such as | --- | --- |, after the first row.');
+    const cols=rows[0].length;
+    if (cols>12 || rows.length-2>50) throw Error('Use at most 12 columns and 50 body rows.');
+    if (rows.some(r=>r.length!==cols)) throw Error('Every Markdown row must have the same number of columns.');
+    const alignment=rows[1].map(c=>c.startsWith(':')&&c.endsWith(':')?'center':c.endsWith(':')?'right':c.startsWith(':')?'left':'');
+    return {rows:[rows[0], ...rows.slice(2)], alignment, cols};
+}
+
 function updateGenerator(item) {
     const form = item.querySelector('form');
     const f = form.elements;
@@ -372,6 +398,7 @@ function updateGenerator(item) {
     error.textContent = '';
     let root, inline = false;
     try {
+        if (item.dataset.generator === 'table') f.rows.disabled = f.cols.disabled = Boolean(f.markdown.value.trim());
         if (!form.checkValidity()) throw Error('Complete the required fields and use values within the indicated limits.');
         switch (item.dataset.generator) {
                         case 'image': {
@@ -425,19 +452,32 @@ function updateGenerator(item) {
                 break;
             }
             case 'table': {
-                const cols = Number(f.cols.value);
+                const markdown = f.markdown.value.trim();
+                // Disable dimensions when content defines them, including native validation.
+                f.rows.disabled = f.cols.disabled = Boolean(markdown);
+                const parsed = markdown ? parseMarkdownTable(markdown) : null;
+                const cols = parsed ? parsed.cols : Number(f.cols.value);
                 const rowHeader = f.rowheader.checked;
-                const rows = Number(f.rows.value);
+                const columnHeader = f.header.checked;
                 root = makeElement('table');
                 if (f.style.value) root.className = f.style.value;
                 if (f.caption.value.trim()) root.append(makeElement('caption', f.caption.value));
-                const labels = f.headings.value.split(/\r?\n/);
-                if (f.header.checked) {
+                const addCell = (tr, text, scope, c) => {
+                    const cell = makeElement(scope ? 'th' : 'td', text);
+                    if (scope) cell.scope = scope;
+                    if (parsed && parsed.alignment[c]) cell.style.textAlign = parsed.alignment[c];
+                    tr.append(cell);
+                };
+                if (columnHeader) {
                     const tr = root.createTHead().insertRow();
-                    for (let c=0;c<cols;c++) { const th=makeElement('th',labels[c] || `Column ${c+1}`); th.scope='col'; tr.append(th); }
+                    for (let c=0;c<cols;c++) addCell(tr, parsed ? parsed.rows[0][c] : `Column ${c+1}`, 'col', c);
                 }
                 const body = root.createTBody();
-                for (let r=0;r<rows;r++) { const tr=body.insertRow(); for(let c=0;c<cols;c++) { const cell=makeElement(rowHeader && c===0?'th':'td', rowHeader && c===0?`Property ${r+1}`:'Value'); if(rowHeader && c===0) cell.scope='row'; tr.append(cell); } }
+                const data = parsed ? parsed.rows.slice(columnHeader ? 1 : 0) : Array.from({length:Number(f.rows.value)}, (_,r)=>Array.from({length:cols},(_,c)=>rowHeader&&c===0?`Property ${r+1}`:'Value'));
+                for (const row of data) {
+                    const tr=body.insertRow();
+                    row.forEach((text,c)=>addCell(tr,text,rowHeader&&c===0?'row':'',c));
+                }
                 break;
             }
             case 'list': {
